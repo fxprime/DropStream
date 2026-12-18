@@ -1,56 +1,12 @@
 const $ = (id) => document.getElementById(id);
-const words = {
-  playlist: ["Playlist", "เพลย์ลิสต์"],
-  add: ["+ Add videos", "+ เพิ่มวิดีโอ"],
-  drop: ["Drop videos here", "ลากวิดีโอมาวางที่นี่"],
-  browse: ["or click to browse files", "หรือคลิกเพื่อเลือกไฟล์"],
-  local: ["All local. No cloud uploads.", "ทำงานในเครื่อง ไม่อัปโหลดขึ้นคลาวด์"],
-  keep: [
-    "Keep this tab open and your computer awake. Anyone with access to the link can also view videos you add later.",
-    "เปิดแท็บนี้ไว้และอย่าให้เครื่องพัก ผู้ที่เข้าถึงลิงก์ได้จะเห็นคลิปที่เพิ่มภายหลังด้วย",
-  ],
-  share: ["Watch on your phone", "ดูบนมือถือ"],
-  network: ["Local network", "เครือข่ายในเครื่อง"],
-  refresh: ["Refresh", "รีเฟรช"],
-  pin: ["Require a PIN", "ใช้ PIN"],
-  waiting: ["Add a video to create a QR code.", "เพิ่มวิดีโอเพื่อสร้าง QR Code"],
-  browser: ["Browser", "เว็บ"],
-  vlc: ["VLC", "VLC"],
-  copy: ["Copy URL", "คัดลอกลิงก์"],
-  stop: ["Stop sharing", "หยุดแชร์"],
-  guide: [
-    "Scan Browser for a live playlist. In VLC, reopen the M3U link to refresh. Use a trusted LAN. HTTP is unencrypted.",
-    "สแกนแบบเว็บเพื่ออัปเดตคิวอัตโนมัติ ใน VLC ให้เปิดลิงก์ M3U ซ้ำ ใช้เครือข่ายที่ไว้ใจได้เพราะ HTTP ไม่เข้ารหัส",
-  ],
-  none: ["No local IPv4 address", "ไม่พบ IP ภายใน"],
-  error: ["Check your network, then refresh.", "ตรวจสอบเครือข่ายแล้วรีเฟรช"],
-  up: ["Move up", "เลื่อนขึ้น"],
-  down: ["Move down", "เลื่อนลง"],
-  remove: ["Remove", "เอาออก"],
-  copied: ["Link copied", "คัดลอกแล้ว"],
-  updated: ["Playlist updated · Same QR", "อัปเดตแล้ว ใช้ QR เดิมได้"],
-  lost: [
-    "Sender disconnected. Close duplicate tabs or restart DropStream.",
-    "ขาดการเชื่อมต่อ ปิดแท็บซ้ำหรือเปิด DropStream ใหม่",
-  ],
-  invalid: [
-    "Skipped duplicate, empty or unsupported files.",
-    "ข้ามไฟล์ซ้ำ ไฟล์ว่าง หรือชนิดที่ไม่รองรับ",
-  ],
-  user: ["Username", "ชื่อผู้ใช้"],
-  live: ["Sharing on your local network", "กำลังแชร์ในเครือข่าย"],
-  stopped: ["Sharing stopped", "หยุดแชร์แล้ว"],
-  unreadable: [
-    "Cannot read this file. Remove and add it again.",
-    "อ่านไฟล์ไม่ได้ กรุณาเอาออกและเพิ่มใหม่",
-  ],
-};
-let th = navigator.language.startsWith("th"),
-  items = [],
+let items = [],
   session = null,
-  mode = "browser";
-const tr = (k) => words[k][th ? 1 : 0],
-  say = (k) => ($("status").textContent = tr(k));
+  mode = "browser",
+  statusKey = "";
+function say(key) {
+  statusKey = key;
+  $("status").textContent = tr(key);
+}
 const ws = new WebSocket(
   "ws://" + location.host + location.pathname + "control",
 );
@@ -79,8 +35,13 @@ function render() {
     const li = document.createElement("li"),
       d = document.createElement("div"),
       sz = document.createElement("small");
+    d.dir = "auto";
     d.textContent = file.name;
-    sz.textContent = (file.size / 1048576).toFixed(1) + " MB";
+    sz.textContent =
+      (file.size / 1048576).toLocaleString(document.documentElement.lang, {
+        minimumFractionDigits: 1,
+        maximumFractionDigits: 1,
+      }) + " MB";
     d.append(sz);
     li.append(d);
     for (const [k, sign, offset] of [
@@ -106,31 +67,40 @@ function render() {
   $("idle").hidden = !!session;
   $("network").disabled = $("pin").disabled = $("refresh").disabled = !!session;
   $("credentials").hidden = !session?.pin;
-  $("credentials").textContent = session?.pin
-    ? tr("user") + " drop · PIN " + session.pin
-    : "";
+  $("credentials").replaceChildren();
+  if (session?.pin) {
+    const value = document.createElement("bdi");
+    value.dir = "ltr";
+    value.textContent = "drop · PIN " + session.pin;
+    $("credentials").append(tr("user") + " ", value);
+  }
+  $("smartOptions").hidden = mode !== "smart";
+  $("guide").hidden = mode === "smart" && !!session;
   if (session) {
-    $("qr").src = "data:image/png;base64," + session[mode];
-    $("url").value = mode === "browser" ? session.page : session.url;
+    const qrMode = mode === "smart" && $("plain").checked ? "smartHTTP" : mode;
+    $("qr").src = "data:image/png;base64," + session[qrMode];
+    $("url").value =
+      mode === "browser"
+        ? session.page
+        : mode === "smart"
+          ? session.smartURL
+          : session.url;
   } else {
     $("qr").removeAttribute("src");
     $("url").value = "";
   }
 }
-function localize() {
-  document.documentElement.lang = th ? "th" : "en";
-  $("lang").textContent = th ? "EN" : "ไทย";
+setupLanguage(() => {
+  document.title = "DropStream · " + tr("badge");
   document
     .querySelectorAll("[data-t]")
     .forEach((e) => (e.textContent = tr(e.dataset.t)));
-  $("status").textContent = "";
+  $("url").setAttribute("aria-label", tr("url"));
+  const empty = $("network").querySelector('option[value=""]');
+  if (empty) empty.textContent = tr("none");
+  if (statusKey) say(statusKey);
   render();
-}
-$("lang").onclick = () => {
-  th = !th;
-  localize();
-};
-localize();
+});
 ws.onmessage = async (e) => {
   const m = JSON.parse(e.data);
   if (m.read) {
@@ -222,13 +192,14 @@ $("stop").onclick = () => {
   items = [];
   sync();
 };
-for (const id of ["browser", "vlc", "http"])
-  $(id).onclick = () => {
-    mode = id;
-    for (const k of ["browser", "vlc", "http"])
-      $(k).setAttribute("aria-pressed", String(k === mode));
-    render();
+for (const input of document.querySelectorAll('input[name="mode"]'))
+  input.onchange = () => {
+    if (input.checked) {
+      mode = input.id;
+      render();
+    }
   };
+$("plain").onchange = render;
 $("copy").onclick = async () => {
   try {
     await navigator.clipboard.writeText($("url").value);

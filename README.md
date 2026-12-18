@@ -2,7 +2,7 @@
 
 **All local. Drop videos into your browser, scan one QR code, and watch in your phone browser or VLC.**
 
-[Download v0.2.0](https://github.com/fxprime/DropStream/releases/tag/v0.2.0) · [ภาษาไทย](#ภาษาไทย) · [MIT license](LICENSE)
+[Download latest release](https://github.com/fxprime/DropStream/releases/latest) · [ภาษาไทย](#ภาษาไทย) · [MIT license](LICENSE)
 
 ![DropStream demo with example videos and a non-live QR code](docs/demo.gif)
 
@@ -20,6 +20,22 @@ DropStream turns a selection of videos on your computer into a live browser play
 The browser player uses server-sent events and fetches a fresh snapshot when you return to the tab. Browsers without EventSource poll every 2.5 seconds. The player receives updates from the sender and cannot edit the shared queue.
 
 **Stop sharing**, removing the last video, closing the tab or reloading the page ends the session. The idle launcher exits after about 90 seconds. Keep the computer awake and the tab active. A browser that suspends background tabs can interrupt playback.
+
+## VLC Smart Queue (experimental)
+
+Select **VLC Smart Queue** before scanning. Turn off repeat and shuffle in VLC. If the camera does not launch VLC, check **Show plain M3U link in QR**, then copy the decoded URL into VLC’s network stream field.
+
+Add videos **before the current batch finishes**. A final nested playlist asks DropStream for newly added videos. Each new batch gets its own continuation. With no new clips, playback ends. Reopen the same Smart Queue URL to start again. Different viewers can follow the same link independently.
+
+This does not rearrange the queue already loaded by VLC. Removing a shared clip invalidates its link. Use **Browser** to see edits immediately. Tested with VLC on macOS across two additions. Mobile players may skip or preload nested playlists.
+
+## Languages
+
+Use the globe menu on the sender or player to switch languages independently without interrupting playback. DropStream follows browser preferences initially and saves your choice in local storage for the current origin. A fresh session usually gets a new port, so it may start in the browser language again. Native video controls follow your browser's own language settings.
+
+English · ไทย · Русский · Українська · 简体中文 · 繁體中文 · 日本語 · 한국어 · Español · Português (Brasil) · Français · Deutsch · العربية · हिन्दी · Bahasa Indonesia · Tiếng Việt
+
+All translations ship with the app and work offline. Translation corrections are welcome.
 
 ## What stays local
 
@@ -48,11 +64,13 @@ This is an early release. macOS builds are ad-hoc signed and not notarized. Wind
 
 **วิดีโออยู่ในเครื่อง ส่งผ่านเครือข่ายที่บ้านได้โดยไม่ต้องใช้อินเทอร์เน็ตหลังดาวน์โหลด**
 
-1. แตกไฟล์และเปิด DropStream บนคอมพิวเตอร์ หน้าจัดเพลย์ลิสต์จะเปิดในเบราว์เซอร์ กด **ไทย** เพื่อเปลี่ยนภาษา
+1. แตกไฟล์และเปิด DropStream บนคอมพิวเตอร์ หน้าจัดเพลย์ลิสต์จะเปิดในเบราว์เซอร์ เลือก **ไทย** จากเมนู 🌐 เพื่อเปลี่ยนภาษา
 2. เลือก IP ของ Wi-Fi หรือ Ethernet ที่อยู่ในเครือข่ายเดียวกับมือถือ หากต้องการใช้ PIN ให้เปิดก่อนเพิ่มวิดีโอ ชื่อผู้ใช้คือ `drop` รหัสผ่านเป็นเลขหกหลักที่แสดงบนหน้าจอ
 3. ลากไฟล์เข้าหน้าเว็บ เลือก **เว็บ** แล้วสแกน QR ด้วยมือถือ แตะเล่นเพื่อเริ่มดู เลือกคลิป เลื่อนเวลา หรือดูเต็มจอได้โดยไม่ต้องติดตั้ง VLC
 4. เปิดแท็บผู้ส่งไว้และอย่าให้เครื่องพัก เมื่อเพิ่ม ลบ หรือเรียงคลิป คิวบนเว็บมือถือจะอัปเดตเอง หากคลิปที่กำลังดูยังอยู่ในรายการ วิดีโอจะเล่นต่อจากตำแหน่งเดิม
 5. แนะนำ MP4 แบบ H.264/AAC หากเบราว์เซอร์เล่นไฟล์ไม่ได้ ให้เลือก **VLC** หรือคัดลอกลิงก์ **M3U** ไปเปิดในแอปเล่นวิดีโอ ใน VLC อาจต้องเปิดลิงก์เดิมอีกครั้งเพื่อโหลดคิวล่าสุด
+
+6. หากใช้ **VLC Smart Queue** ให้ปิดการเล่นซ้ำและการสุ่มใน VLC แล้วเพิ่มคลิปก่อนคิวจบ เมื่อจบแต่ละชุด VLC จะตรวจหาคลิปที่เพิ่มใหม่ ถ้าไม่มีจะหยุดเล่น หากกล้องไม่เปิด VLC ให้เลือก QR แบบลิงก์ M3U ธรรมดาในโหมดนี้แล้วนำลิงก์ไปเปิดใน VLC โหมดนี้ยังอยู่ระหว่างทดลองบนมือถือ
 
 ใช้เฉพาะเครือข่ายที่ไว้ใจได้ เพราะ HTTP ไม่มีการเข้ารหัส ผู้ที่มีสิทธิ์เข้าถึงลิงก์สามารถบันทึกไฟล์และดูคลิปที่เพิ่มใหม่ได้ กดหยุดแชร์ ลบคลิปสุดท้าย ปิดหรือรีโหลดแท็บเพื่อยกเลิกลิงก์
 

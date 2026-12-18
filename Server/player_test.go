@@ -34,7 +34,7 @@ func TestLiveQueue(t *testing.T) {
 		}
 		return res
 	}
-	for _, path := range []string{"", "events", "queue.json", "player.js", "player.css", "icon.png"} {
+	for _, path := range []string{"", "events", "queue.json", "player.js", "player.css", "icon.png", "language.js", "locales.js"} {
 		get(path, false, 401).Body.Close()
 	}
 	get("control", true, 404).Body.Close()

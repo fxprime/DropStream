@@ -6,13 +6,19 @@
     <title>DropStream · Player</title>
     <link rel="icon" href="icon.png" />
     <link rel="stylesheet" href="player.css" />
+    <script defer src="locales.js"></script>
+    <script defer src="language.js"></script>
     <script defer src="player.js"></script>
   </head>
   <body>
     <header>
       <img src="icon.png" alt="" width="40" height="40" /><strong
         >DropStream</strong
-      ><span id="live" role="status"></span><button id="lang">ไทย</button>
+      ><span id="live" role="status"></span
+      ><label class="picker" for="lang"
+        ><span aria-hidden="true">🌐</span><span class="sr" id="language"></span
+        ><select dir="auto" id="lang"></select
+      ></label>
     </header>
     <main>
       <section>
@@ -25,7 +31,7 @@
           height="540"
           poster="icon.png"
         ></video>
-        <h1 id="title">DropStream</h1>
+        <h1 id="title" dir="auto">DropStream</h1>
         <p id="notice" role="status"></p>
         <div class="controls">
           <button id="prev" disabled></button

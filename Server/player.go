@@ -32,7 +32,7 @@ func (s *session) player(w http.ResponseWriter, r *http.Request) bool {
 		return true
 	case "":
 		path = "player.html"
-	case "player.js", "player.css", "icon.png":
+	case "player.js", "player.css", "icon.png", "locales.js", "language.js":
 	default:
 		return false
 	}
@@ -44,7 +44,7 @@ func (s *session) player(w http.ResponseWriter, r *http.Request) bool {
 	switch path {
 	case "player.html":
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	case "player.js":
+	case "player.js", "language.js", "locales.js":
 		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
 	case "player.css":
 		w.Header().Set("Content-Type", "text/css; charset=utf-8")

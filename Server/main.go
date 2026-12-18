@@ -40,6 +40,9 @@ type update struct {
 	Files []video
 }
 type snapshot struct {
+	latest  uint64
+	added   map[string]uint64
+	entries []queueEntry
 	routes  map[string]video
 	body    string
 	queue   []byte
@@ -144,6 +147,11 @@ func (r *reader) Read(p []byte) (int, error) {
 }
 func (s *session) publish(files []video) {
 	next := &snapshot{routes: map[string]video{}, changed: make(chan struct{})}
+	previous := s.list.Load()
+	next.added = make(map[string]uint64, len(files))
+	if previous != nil {
+		next.latest = previous.latest
+	}
 	queue := make([]track, 0, len(files))
 	var m strings.Builder
 	m.WriteString("#EXTM3U\n")
@@ -156,9 +164,23 @@ func (s *session) publish(files []video) {
 			continue
 		}
 		path := s.root + v.ID + ext
+		if _, exists := next.routes[path]; exists {
+			continue
+		}
+		var seq uint64
+		if previous != nil {
+			seq = previous.added[path]
+		}
+		if seq == 0 {
+			next.latest++
+			seq = next.latest
+		}
+		next.added[path] = seq
 		next.routes[path] = v
 		queue = append(queue, track{v.Name, path})
-		fmt.Fprintf(&m, "#EXTINF:-1,%s\n%s%s\n", strings.Join(strings.Fields(v.Name), " "), s.base, path)
+		line := fmt.Sprintf("#EXTINF:-1,%s\n%s%s\n", strings.Join(strings.Fields(v.Name), " "), s.base, path)
+		m.WriteString(line)
+		next.entries = append(next.entries, queueEntry{seq, line})
 	}
 	next.body = m.String()
 	next.queue, _ = json.Marshal(queue)
@@ -188,6 +210,9 @@ func (s *session) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	list := s.list.Load()
+	if s.smartQueue(w, r, list) {
+		return
+	}
 	if r.URL.Path == s.root+"playlist.m3u" {
 		w.Header().Set("Content-Type", "audio/x-mpegurl; charset=utf-8")
 		http.ServeContent(w, r, "playlist.m3u", time.Time{}, strings.NewReader(list.body))
@@ -275,7 +300,8 @@ func (b *bridge) run() {
 			s.server = &http.Server{Handler: s, ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 16384}
 			go s.server.Serve(l)
 			url := s.base + s.root + "playlist.m3u"
-			b.send(map[string]string{"page": s.base + s.root, "browser": qr(s.base + s.root), "url": url, "vlc": qr("vlc://" + url), "http": qr(url), "pin": s.pin})
+			smart := s.base + s.root + "smart.m3u"
+			b.send(map[string]string{"smartURL": smart, "smart": qr("vlc://" + smart), "smartHTTP": qr(smart), "page": s.base + s.root, "browser": qr(s.base + s.root), "url": url, "vlc": qr("vlc://" + url), "http": qr(url), "pin": s.pin})
 		} else {
 			s.publish(u.Files)
 			b.send(map[string]bool{"updated": true})

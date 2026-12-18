@@ -116,7 +116,7 @@ h2 {
   padding: 2px 10px;
 }
 .primary,
-.tabs [aria-pressed="true"] {
+.tabs input:checked + span {
   background: #2755d9;
   border-color: #2755d9;
   color: white;
@@ -209,7 +209,6 @@ label {
   margin-block: 17px 6px;
 }
 select,
-.tabs button,
 .actions button {
   flex: 1;
 }
@@ -301,4 +300,125 @@ input[type="checkbox"] {
   #lang {
     padding: 6px;
   }
+}
+.picker {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-block: 0;
+  min-inline-size: 0;
+}
+#lang {
+  min-inline-size: 0;
+  max-inline-size: 11rem;
+  inline-size: auto;
+  min-block-size: 42px;
+  flex: none;
+  color: white;
+  background: #213353;
+  border: 1px solid #40506d;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 6px;
+  cursor: pointer;
+}
+.sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+button,
+h1,
+h2,
+p,
+label {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 560px) {
+  #lang {
+    max-inline-size: 36vw;
+  }
+  .picker {
+    gap: 3px;
+  }
+}
+nav,
+.row {
+  flex-wrap: wrap;
+}
+.picker {
+  margin-inline-start: auto;
+}
+.actions button {
+  flex: 1 1 100px;
+}
+#network {
+  direction: ltr;
+}
+@media (max-width: 560px) {
+  .badge {
+    display: none;
+  }
+  nav {
+    padding-block: 8px;
+  }
+}
+
+.modes {
+  padding: 0;
+  border: 0;
+  margin: 0;
+  min-inline-size: 0;
+}
+.tabs {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.tabs label {
+  position: relative;
+  display: flex;
+  margin: 0;
+  color: #122447;
+  cursor: pointer;
+}
+.tabs label:last-child {
+  grid-column: 1/-1;
+}
+.tabs input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.tabs span {
+  display: grid;
+  align-items: center;
+  text-align: center;
+  flex: 1;
+  min-block-size: 44px;
+  padding: 4px;
+  border: 1px solid #d4deef;
+  border-radius: 10px;
+  font-weight: 600;
+}
+.tabs input:focus-visible + span {
+  outline: 3px solid #132954;
+  outline-offset: 2px;
+}
+.tabs input:hover + span {
+  border-color: #2755d9;
+}
+#smartOptions p {
+  margin-block-start: 12px;
+}
+#smartOptions .check {
+  margin-block: 9px 0;
 }

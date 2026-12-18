@@ -1,47 +1,28 @@
 const $ = (id) => document.getElementById(id),
   movie = $("movie");
-let thai = navigator.language.startsWith("th"),
-  tracks = [],
+let tracks = [],
   path = "",
   connected = false,
   notice = "",
   source,
   timer,
   epoch = 0;
-const t = (en, th) => (thai ? th : en);
 function message(key) {
   notice = key;
-  $("notice").textContent =
-    {
-      error: t(
-        "Cannot play this file here. Try an MP4 with H.264/AAC or use the VLC link below.",
-        "เปิดไฟล์นี้ไม่ได้ ลองใช้ MP4 ที่เป็น H.264/AAC หรือใช้ลิงก์ VLC ด้านล่าง",
-      ),
-      tap: t("Tap Play to continue.", "แตะเล่นเพื่อดูต่อ"),
-      offline: t(
-        "Checking the connection. Make sure the sender is still sharing.",
-        "กำลังเชื่อมต่อใหม่ ตรวจสอบว่าเครื่องส่งยังแชร์อยู่",
-      ),
-    }[key] || "";
+  $("notice").textContent = key ? tr(key === "error" ? "media" : key) : "";
 }
 const index = () => tracks.findIndex((v) => v.Path === path);
 function status() {
-  $("live").textContent = connected
-    ? t("● Live", "● เชื่อมต่อแล้ว")
-    : t("Connecting…", "กำลังเชื่อมต่อ");
+  $("live").textContent = connected ? "● " + tr("online") : tr("connecting");
   $("live").classList.toggle("off", !connected);
 }
 function render() {
   status();
-  $("lang").textContent = thai ? "EN" : "ไทย";
-  document.documentElement.lang = thai ? "th" : "en";
-  $("prev").textContent = t("‹ Previous", "‹ ก่อนหน้า");
-  $("next").textContent = t("Next ›", "ถัดไป ›");
-  $("heading").textContent = t("Playlist", "เพลย์ลิสต์");
-  $("fallback").textContent = t(
-    "Playlist for VLC (.m3u)",
-    "เพลย์ลิสต์สำหรับ VLC (.m3u)",
-  );
+  document.title = "DropStream · " + tr("player");
+  $("prev").textContent = "‹ " + tr("prev");
+  $("next").textContent = tr("next") + " ›";
+  $("heading").textContent = tr("playlist");
+  $("fallback").textContent = tr("fallback");
   $("count").textContent = tracks.length;
   const i = index();
   $("prev").disabled = i <= 0;
@@ -52,6 +33,7 @@ function render() {
       const li = document.createElement("li"),
         btn = document.createElement("button"),
         span = document.createElement("span");
+      span.dir = "auto";
       span.textContent = item.Name;
       btn.append(span);
       btn.setAttribute("aria-current", String(j === i));
@@ -92,10 +74,6 @@ function receive(next) {
     if (movie.ended) select(index() + 1, true);
   }
 }
-$("lang").onclick = () => {
-  thai = !thai;
-  render();
-};
 $("next").onclick = () => select(index() + 1, true);
 $("prev").onclick = () => select(index() - 1, true);
 movie.onended = () => select(index() + 1, true);
@@ -147,5 +125,5 @@ window.addEventListener("pagehide", () => {
 window.addEventListener("pageshow", (e) => {
   if (e.persisted) connect();
 });
-render();
+setupLanguage(render);
 connect();

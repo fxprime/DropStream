@@ -6,6 +6,8 @@
     <title>DropStream · All local</title>
     <link rel="icon" href="icon.png" />
     <link rel="stylesheet" href="style.css" />
+    <script defer src="locales.js"></script>
+    <script defer src="language.js"></script>
     <script defer src="app.js"></script>
   </head>
   <body>
@@ -13,7 +15,12 @@
       <nav>
         <img src="icon.png" width="48" height="48" alt="" /><strong
           >DropStream</strong
-        ><span class="badge">All local</span><button id="lang">ไทย</button>
+        ><span class="badge" data-t="badge">All local</span
+        ><label class="picker" for="lang"
+          ><span aria-hidden="true">🌐</span
+          ><span class="sr" id="language"></span
+          ><select dir="auto" id="lang"></select
+        ></label>
       </nav>
     </header>
     <main>
@@ -119,12 +126,39 @@
           </div>
         </div>
         <div id="active" hidden>
-          <div class="row tabs">
-            <button id="browser" aria-pressed="true" data-t="browser"></button
-            ><button id="vlc" aria-pressed="false" data-t="vlc"></button
-            ><button id="http" aria-pressed="false">M3U</button>
+          <fieldset class="modes">
+            <legend class="sr" data-t="share"></legend>
+            <div class="tabs">
+              <label
+                ><input type="radio" name="mode" id="browser" checked /><span
+                  data-t="browser"
+                ></span
+              ></label>
+              <label
+                ><input type="radio" name="mode" id="vlc" /><span
+                  >VLC</span
+                ></label
+              >
+              <label
+                ><input type="radio" name="mode" id="http" /><span
+                  >M3U</span
+                ></label
+              >
+              <label
+                ><input type="radio" name="mode" id="smart" /><span
+                  >VLC Smart Queue</span
+                ></label
+              >
+            </div>
+          </fieldset>
+          <div hidden id="smartOptions">
+            <p data-t="smartInfo"></p>
+            <label class="check"
+              ><input type="checkbox" id="plain" /><span data-t="plain"></span
+            ></label>
           </div>
           <img id="qr" alt="QR" width="224" height="224" /><input
+            dir="ltr"
             id="url"
             aria-label="Playlist URL"
             readonly
