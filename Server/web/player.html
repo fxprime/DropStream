@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DropStream · Player</title>
+    <link rel="icon" href="icon.png" />
+    <link rel="stylesheet" href="player.css" />
+    <script defer src="player.js"></script>
+  </head>
+  <body>
+    <header>
+      <img src="icon.png" alt="" width="40" height="40" /><strong
+        >DropStream</strong
+      ><span id="live" role="status"></span><button id="lang">ไทย</button>
+    </header>
+    <main>
+      <section>
+        <video
+          id="movie"
+          controls
+          playsinline
+          preload="metadata"
+          width="960"
+          height="540"
+          poster="icon.png"
+        ></video>
+        <h1 id="title">DropStream</h1>
+        <p id="notice" role="status"></p>
+        <div class="controls">
+          <button id="prev" disabled></button
+          ><button id="next" disabled></button>
+        </div>
+      </section>
+      <aside>
+        <div class="heading">
+          <h2 id="heading"></h2>
+          <span id="count">0</span>
+        </div>
+        <ol id="queue"></ol>
+        <a href="playlist.m3u" id="fallback"></a>
+      </aside>
+    </main>
+  </body>
+</html>

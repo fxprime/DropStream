@@ -14,12 +14,13 @@ const words = {
   refresh: ["Refresh", "รีเฟรช"],
   pin: ["Require a PIN", "ใช้ PIN"],
   waiting: ["Add a video to create a QR code.", "เพิ่มวิดีโอเพื่อสร้าง QR Code"],
-  vlc: ["Open VLC", "เปิด VLC"],
+  browser: ["Browser", "เว็บ"],
+  vlc: ["VLC", "VLC"],
   copy: ["Copy URL", "คัดลอกลิงก์"],
   stop: ["Stop sharing", "หยุดแชร์"],
   guide: [
-    "Connect to the same trusted network. Scan the QR or paste the HTTP link in VLC. Reopen that link to refresh the playlist. HTTP is unencrypted.",
-    "เชื่อมต่อเครือข่ายเดียวกันที่ไว้ใจได้ สแกน QR หรือวางลิงก์ HTTP ใน VLC เปิดลิงก์เดิมเพื่ออัปเดตรายการ HTTP ไม่มีการเข้ารหัส",
+    "Scan Browser for a live playlist. In VLC, reopen the M3U link to refresh. Use a trusted LAN. HTTP is unencrypted.",
+    "สแกนแบบเว็บเพื่ออัปเดตคิวอัตโนมัติ ใน VLC ให้เปิดลิงก์ M3U ซ้ำ ใช้เครือข่ายที่ไว้ใจได้เพราะ HTTP ไม่เข้ารหัส",
   ],
   none: ["No local IPv4 address", "ไม่พบ IP ภายใน"],
   error: ["Check your network, then refresh.", "ตรวจสอบเครือข่ายแล้วรีเฟรช"],
@@ -47,7 +48,7 @@ const words = {
 let th = navigator.language.startsWith("th"),
   items = [],
   session = null,
-  mode = "vlc";
+  mode = "browser";
 const tr = (k) => words[k][th ? 1 : 0],
   say = (k) => ($("status").textContent = tr(k));
 const ws = new WebSocket(
@@ -110,7 +111,7 @@ function render() {
     : "";
   if (session) {
     $("qr").src = "data:image/png;base64," + session[mode];
-    $("url").value = session.url;
+    $("url").value = mode === "browser" ? session.page : session.url;
   } else {
     $("qr").removeAttribute("src");
     $("url").value = "";
@@ -221,16 +222,16 @@ $("stop").onclick = () => {
   items = [];
   sync();
 };
-for (const id of ["vlc", "http"])
+for (const id of ["browser", "vlc", "http"])
   $(id).onclick = () => {
     mode = id;
-    for (const k of ["vlc", "http"])
+    for (const k of ["browser", "vlc", "http"])
       $(k).setAttribute("aria-pressed", String(k === mode));
     render();
   };
 $("copy").onclick = async () => {
   try {
-    await navigator.clipboard.writeText(session.url);
+    await navigator.clipboard.writeText($("url").value);
     say("copied");
   } catch {
     $("url").select();

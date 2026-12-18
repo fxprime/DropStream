@@ -40,8 +40,10 @@ type update struct {
 	Files []video
 }
 type snapshot struct {
-	routes map[string]video
-	body   string
+	routes  map[string]video
+	body    string
+	queue   []byte
+	changed chan struct{}
 }
 type session struct {
 	root, base, pin string
@@ -141,7 +143,8 @@ func (r *reader) Read(p []byte) (int, error) {
 	return n, nil
 }
 func (s *session) publish(files []video) {
-	next := &snapshot{routes: map[string]video{}}
+	next := &snapshot{routes: map[string]video{}, changed: make(chan struct{})}
+	queue := make([]track, 0, len(files))
 	var m strings.Builder
 	m.WriteString("#EXTM3U\n")
 	for _, v := range files {
@@ -154,10 +157,14 @@ func (s *session) publish(files []video) {
 		}
 		path := s.root + v.ID + ext
 		next.routes[path] = v
+		queue = append(queue, track{v.Name, path})
 		fmt.Fprintf(&m, "#EXTINF:-1,%s\n%s%s\n", strings.Join(strings.Fields(v.Name), " "), s.base, path)
 	}
 	next.body = m.String()
-	s.list.Store(next)
+	next.queue, _ = json.Marshal(queue)
+	if old := s.list.Swap(next); old != nil {
+		close(old.changed)
+	}
 }
 func (s *session) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
@@ -176,6 +183,9 @@ func (s *session) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(401)
 			return
 		}
+	}
+	if s.player(w, r) {
+		return
 	}
 	list := s.list.Load()
 	if r.URL.Path == s.root+"playlist.m3u" {
@@ -265,7 +275,7 @@ func (b *bridge) run() {
 			s.server = &http.Server{Handler: s, ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 16384}
 			go s.server.Serve(l)
 			url := s.base + s.root + "playlist.m3u"
-			b.send(map[string]string{"url": url, "vlc": qr("vlc://" + url), "http": qr(url), "pin": s.pin})
+			b.send(map[string]string{"page": s.base + s.root, "browser": qr(s.base + s.root), "url": url, "vlc": qr("vlc://" + url), "http": qr(url), "pin": s.pin})
 		} else {
 			s.publish(u.Files)
 			b.send(map[string]bool{"updated": true})
