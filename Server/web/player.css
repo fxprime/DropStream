@@ -237,3 +237,52 @@ header {
     grid-column: 2;
   }
 }
+[hidden] {
+  display: none !important;
+}
+#photo {
+  display: block;
+  inline-size: 100%;
+  block-size: clamp(230px, 52vh, 660px);
+  object-fit: contain;
+  background: #050910;
+  border-radius: 16px;
+  cursor: zoom-in;
+}
+#slides {
+  display: flex;
+  gap: 8px;
+  margin-block-start: 12px;
+}
+#slides select {
+  font: inherit;
+  border: 1px solid #324467;
+  background: #1b2a48;
+  border-radius: 10px;
+  padding: 6px;
+}
+#playSlides {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+#expand {
+  font-size: 1.2rem;
+  min-inline-size: 48px;
+}
+.zoomed {
+  overflow: hidden;
+}
+#stage.expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  background: #050910;
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+}
+.expanded #photo {
+  flex: 1;
+  min-block-size: 0;
+  cursor: zoom-out;
+}

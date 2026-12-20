@@ -149,9 +149,8 @@ ws.onclose = () => {
 };
 function add(files) {
   let skipped = false;
-  for (const file of Array.from(files).sort((a, b) =>
-    a.name.localeCompare(b.name, undefined, { numeric: true }),
-  )) {
+  // Preserve the FileList order supplied by the drop or file picker.
+  for (const file of files) {
     if (
       !file.size ||
       !$("files")

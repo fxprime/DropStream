@@ -1,5 +1,67 @@
 const $ = (id) => document.getElementById(id),
   movie = $("movie");
+const photo = $("photo"),
+  slides = $("slides");
+let slideTimer,
+  running = false,
+  ready = false,
+  finished = false;
+const isPhoto = (url) => /\.(jpe?g|png|webp|gif|avif)$/i.test(url);
+function slideControls() {
+  $("playSlides").textContent = running
+    ? "Ⅱ " + tr("pauseSlides")
+    : "▶ " + tr("slides");
+  $("delay").setAttribute("aria-label", tr("seconds"));
+  $("expand").setAttribute("aria-label", tr("expand"));
+}
+function schedule() {
+  clearTimeout(slideTimer);
+  if (!running || !ready || !isPhoto(path)) return;
+  slideTimer = setTimeout(
+    () => {
+      if (tracks[index() + 1]) select(index() + 1, true);
+      else {
+        running = false;
+        finished = true;
+        slideControls();
+      }
+    },
+    Number($("delay").value) * 1000,
+  );
+}
+function enlarge(on) {
+  $("stage").classList.toggle("expanded", on);
+  $("expand").setAttribute("aria-pressed", String(on));
+  document.body.classList.toggle("zoomed", on);
+}
+$("expand").onclick = () => enlarge(!$("stage").classList.contains("expanded"));
+photo.onclick = $("expand").onclick;
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") enlarge(false);
+});
+$("delay").onchange = schedule;
+$("playSlides").onclick = () => {
+  if (finished && tracks.length > 1) {
+    select(0, true);
+    return;
+  }
+  finished = false;
+  running = !running;
+  slideControls();
+  schedule();
+};
+photo.onload = () => {
+  ready = true;
+  schedule();
+};
+photo.onerror = () => {
+  if (isPhoto(path)) {
+    running = false;
+    ready = false;
+    slideControls();
+    message("imageError");
+  }
+};
 let tracks = [],
   path = "",
   connected = false,
@@ -17,6 +79,7 @@ function status() {
   $("live").classList.toggle("off", !connected);
 }
 function render() {
+  slideControls();
   status();
   document.title = "DropStream · " + tr("player");
   $("prev").textContent = "‹ " + tr("prev");
@@ -37,7 +100,7 @@ function render() {
       span.textContent = item.Name;
       btn.append(span);
       btn.setAttribute("aria-current", String(j === i));
-      btn.onclick = () => select(j, true);
+      btn.onclick = () => select(j, !isPhoto(item.Path) || running);
       li.append(btn);
       return li;
     }),
@@ -47,11 +110,35 @@ function render() {
 function select(i, play) {
   if (!tracks[i]) return;
   const target = tracks[i].Path;
-  if (target !== path || movie.error) {
+  clearTimeout(slideTimer);
+  finished = false;
+  const image = isPhoto(target);
+  running = image && play;
+  if (target !== path || movie.error || (image && !ready)) {
     path = target;
-    movie.src = path;
+    movie.hidden = image;
+    photo.hidden = slides.hidden = !image;
+    ready = false;
+    if (image) {
+      movie.pause();
+      if (movie.hasAttribute("src")) {
+        movie.removeAttribute("src");
+        movie.load();
+      }
+      photo.alt = tracks[i].Name;
+      photo.src = target;
+    } else {
+      enlarge(false);
+      photo.removeAttribute("src");
+      movie.src = target;
+    }
     message("");
     render();
+  }
+  if (image) {
+    slideControls();
+    schedule();
+    return;
   }
   if (play)
     movie.play().catch((err) => {
@@ -64,20 +151,24 @@ function receive(next) {
   status();
   if (notice === "offline") message(movie.error ? "error" : "");
   const old = index(),
-    playing = !movie.paused && !movie.ended;
+    playing = isPhoto(path) ? running : !movie.paused && !movie.ended;
   if (JSON.stringify(next) === JSON.stringify(tracks)) return;
   tracks = next;
   if (index() < 0)
     select(Math.min(Math.max(old, 0), tracks.length - 1), playing);
   else {
     render();
-    if (movie.ended) select(index() + 1, true);
+    if (finished || (!isPhoto(path) && movie.ended)) select(index() + 1, true);
   }
 }
-$("next").onclick = () => select(index() + 1, true);
-$("prev").onclick = () => select(index() - 1, true);
+$("next").onclick = () =>
+  select(index() + 1, running || !isPhoto(tracks[index() + 1]?.Path));
+$("prev").onclick = () =>
+  select(index() - 1, running || !isPhoto(tracks[index() - 1]?.Path));
 movie.onended = () => select(index() + 1, true);
-movie.onerror = () => message("error");
+movie.onerror = () => {
+  if (!isPhoto(path)) message("error");
+};
 movie.onplaying = () => message("");
 function offline() {
   connected = false;

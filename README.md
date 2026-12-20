@@ -1,25 +1,33 @@
 # DropStream
 
-**All local. Drop videos into your browser, scan one QR code, and watch in your phone browser or VLC.**
+**All local. Drop photos and videos into your browser, scan one QR code, and watch in your phone browser or VLC.**
 
 [Download latest release](https://github.com/fxprime/DropStream/releases/latest) · [ภาษาไทย](#ภาษาไทย) · [MIT license](LICENSE)
 
 ![DropStream demo with example videos and a non-live QR code](docs/demo.gif)
 
-DropStream turns a selection of videos on your computer into a live browser playlist and an M3U stream on your home network. The browser reads the requested parts of each file as you watch. There is no whole-file import, cloud account, analytics, CDN or remote QR service. After downloading the sender, you can disconnect your network from the internet.
+DropStream turns photos and videos on your computer into a live browser playlist and an M3U stream on your home network. The browser reads the requested parts of each file as you watch. There is no whole-file import, cloud account, analytics, CDN or remote QR service. After downloading the sender, you can disconnect your network from the internet.
 
 ## Watch on your phone
 
 1. Unzip the [release](https://github.com/fxprime/DropStream/releases/latest) for your computer. Launch DropStream and leave its browser tab open. On Linux, run `./DropStream` from a terminal. The macOS launcher contains both Intel and Apple silicon builds. Windows and Linux builds target x64.
 2. Put both devices on the same trusted LAN. Pick the computer's private IPv4 address for Wi-Fi or Ethernet. If needed, allow incoming local connections for DropStream.
 3. Optionally enable **Require a PIN** before adding files. The username is `drop`. Use the six digits shown in the controller as the password.
-4. Drag videos into the page or choose **Add videos**. With **Browser** selected, scan the QR and tap Play on your phone. You can seek, go full screen, skip tracks or select a title. The player tries to advance when each video ends. Your browser may require another tap.
+4. Drag photos or videos into the page or choose **Add files**. With **Browser** selected, scan the QR and tap Play on your phone. You can seek, go full screen, skip tracks or select a title. The player tries to advance when each video ends. Your browser may require another tap.
 5. Add, remove or reorder clips. The browser player updates automatically. Reordering keeps your current video and playback position. Removing the current clip selects its replacement or the last remaining clip. The URL stays the same until sharing ends.
 6. For files your browser cannot play, switch to **VLC** or paste the **M3U** URL into a network player. VLC may need you to reopen the original URL to refresh its queue.
 
 The browser player uses server-sent events and fetches a fresh snapshot when you return to the tab. Browsers without EventSource poll every 2.5 seconds. The player receives updates from the sender and cannot edit the shared queue.
 
-**Stop sharing**, removing the last video, closing the tab or reloading the page ends the session. The idle launcher exits after about 90 seconds. Keep the computer awake and the tab active. A browser that suspends background tabs can interrupt playback.
+**Stop sharing**, removing the last item, closing the tab or reloading the page ends the session. The idle launcher exits after about 90 seconds. Keep the computer awake and the tab active. A browser that suspends background tabs can interrupt playback.
+
+## Photos and file order
+
+DropStream preserves the order supplied by the browser for each drop or file selection. New batches go to the end. Your file manager may change the order before handing files to the browser. Use the arrows to adjust the result.
+
+In **Browser** mode, mix JPG/JPEG, PNG, WebP, GIF and AVIF images with videos. The first photo stays on screen until you navigate or tap **Slideshow**. Choose 2, 5, 10 or 30 seconds per photo. Tap the photo to expand it. Image support depends on the receiving browser. External players control their own image timing.
+
+Original files may contain camera metadata, including GPS coordinates. Remove sensitive metadata before sharing.
 
 ## VLC Smart Queue (experimental)
 
@@ -66,11 +74,13 @@ This is an early release. macOS builds are ad-hoc signed and not notarized. Wind
 
 1. แตกไฟล์และเปิด DropStream บนคอมพิวเตอร์ หน้าจัดเพลย์ลิสต์จะเปิดในเบราว์เซอร์ เลือก **ไทย** จากเมนู 🌐 เพื่อเปลี่ยนภาษา
 2. เลือก IP ของ Wi-Fi หรือ Ethernet ที่อยู่ในเครือข่ายเดียวกับมือถือ หากต้องการใช้ PIN ให้เปิดก่อนเพิ่มวิดีโอ ชื่อผู้ใช้คือ `drop` รหัสผ่านเป็นเลขหกหลักที่แสดงบนหน้าจอ
-3. ลากไฟล์เข้าหน้าเว็บ เลือก **เว็บ** แล้วสแกน QR ด้วยมือถือ แตะเล่นเพื่อเริ่มดู เลือกคลิป เลื่อนเวลา หรือดูเต็มจอได้โดยไม่ต้องติดตั้ง VLC
+3. ลากรูปภาพหรือวิดีโอเข้าหน้าเว็บ เลือก **เว็บ** แล้วสแกน QR ด้วยมือถือ แตะเล่นเพื่อเริ่มดู เลือกคลิป เลื่อนเวลา หรือดูเต็มจอได้โดยไม่ต้องติดตั้ง VLC
 4. เปิดแท็บผู้ส่งไว้และอย่าให้เครื่องพัก เมื่อเพิ่ม ลบ หรือเรียงคลิป คิวบนเว็บมือถือจะอัปเดตเอง หากคลิปที่กำลังดูยังอยู่ในรายการ วิดีโอจะเล่นต่อจากตำแหน่งเดิม
 5. แนะนำ MP4 แบบ H.264/AAC หากเบราว์เซอร์เล่นไฟล์ไม่ได้ ให้เลือก **VLC** หรือคัดลอกลิงก์ **M3U** ไปเปิดในแอปเล่นวิดีโอ ใน VLC อาจต้องเปิดลิงก์เดิมอีกครั้งเพื่อโหลดคิวล่าสุด
 
 6. หากใช้ **VLC Smart Queue** ให้ปิดการเล่นซ้ำและการสุ่มใน VLC แล้วเพิ่มคลิปก่อนคิวจบ เมื่อจบแต่ละชุด VLC จะตรวจหาคลิปที่เพิ่มใหม่ ถ้าไม่มีจะหยุดเล่น หากกล้องไม่เปิด VLC ให้เลือก QR แบบลิงก์ M3U ธรรมดาในโหมดนี้แล้วนำลิงก์ไปเปิดใน VLC โหมดนี้ยังอยู่ระหว่างทดลองบนมือถือ
+
+**รูปภาพและลำดับไฟล์** แอปเรียงตามลำดับที่เบราว์เซอร์ได้รับ และต่อไฟล์ชุดใหม่ไว้ท้ายรายการ หากตัวเลือกไฟล์ส่งลำดับต่างจากที่ต้องการ ให้ใช้ปุ่มลูกศรปรับได้ ในโหมดเว็บ แตะรูปเพื่อขยาย หรือเลือก **สไลด์โชว์** เพื่อเปลี่ยนรูปทุก 2, 5, 10 หรือ 30 วินาที รูปต้นฉบับอาจมีพิกัด GPS ติดมาด้วย
 
 ใช้เฉพาะเครือข่ายที่ไว้ใจได้ เพราะ HTTP ไม่มีการเข้ารหัส ผู้ที่มีสิทธิ์เข้าถึงลิงก์สามารถบันทึกไฟล์และดูคลิปที่เพิ่มใหม่ได้ กดหยุดแชร์ ลบคลิปสุดท้าย ปิดหรือรีโหลดแท็บเพื่อยกเลิกลิงก์
 

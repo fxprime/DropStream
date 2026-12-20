@@ -145,6 +145,11 @@ func (r *reader) Read(p []byte) (int, error) {
 	r.pos += int64(n)
 	return n, nil
 }
+
+var imageTypes = map[string]string{
+	".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".gif": "image/gif", ".avif": "image/avif",
+}
+
 func (s *session) publish(files []video) {
 	next := &snapshot{routes: map[string]video{}, changed: make(chan struct{})}
 	previous := s.list.Load()
@@ -157,7 +162,7 @@ func (s *session) publish(files []video) {
 	m.WriteString("#EXTM3U\n")
 	for _, v := range files {
 		ext := strings.ToLower(filepath.Ext(v.Name))
-		if !strings.Contains(" .mp4 .mov .mkv .m4v .avi .webm .ts .flv .wmv .mpg .mpeg .m2ts .3gp .ogv .mts .vob .mxf .dv .3g2 ", " "+ext+" ") {
+		if imageTypes[ext] == "" && !strings.Contains(" .mp4 .mov .mkv .m4v .avi .webm .ts .flv .wmv .mpg .mpeg .m2ts .3gp .ogv .mts .vob .mxf .dv .3g2 ", " "+ext+" ") {
 			continue
 		}
 		if _, e := hex.DecodeString(v.ID); e != nil || len(v.ID) != 32 || v.Size <= 0 {
@@ -222,6 +227,9 @@ func (s *session) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		http.NotFound(w, r)
 		return
+	}
+	if mime := imageTypes[filepath.Ext(r.URL.Path)]; mime != "" {
+		w.Header().Set("Content-Type", mime)
 	}
 	http.ServeContent(w, r, v.Name, time.Time{}, &reader{ctx: r.Context(), b: s.b, v: v})
 }

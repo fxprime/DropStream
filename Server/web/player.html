@@ -22,15 +22,28 @@
     </header>
     <main>
       <section>
-        <video
-          id="movie"
-          controls
-          playsinline
-          preload="metadata"
-          width="960"
-          height="540"
-          poster="icon.png"
-        ></video>
+        <div id="stage">
+          <video
+            id="movie"
+            controls
+            playsinline
+            preload="metadata"
+            width="960"
+            height="540"
+            poster="icon.png"
+          ></video>
+          <img id="photo" hidden width="960" height="540" alt="" />
+          <div id="slides" hidden>
+            <button id="playSlides"></button>
+            <select id="delay">
+              <option value="2">2 s</option>
+              <option value="5" selected>5 s</option>
+              <option value="10">10 s</option>
+              <option value="30">30 s</option>
+            </select>
+            <button id="expand" aria-pressed="false">⛶</button>
+          </div>
+        </div>
         <h1 id="title" dir="auto">DropStream</h1>
         <p id="notice" role="status"></p>
         <div class="controls">
