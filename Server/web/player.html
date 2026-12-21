@@ -23,16 +23,18 @@
     <main>
       <section>
         <div id="stage">
-          <video
-            id="movie"
-            controls
-            playsinline
-            preload="metadata"
-            width="960"
-            height="540"
-            poster="icon.png"
-          ></video>
-          <img id="photo" hidden width="960" height="540" alt="" />
+          <div id="viewport">
+            <video
+              id="movie"
+              controls
+              playsinline
+              preload="metadata"
+              width="960"
+              height="540"
+              poster="icon.png"
+            ></video>
+            <img id="photo" hidden width="960" height="540" alt="" />
+          </div>
           <div id="slides" hidden>
             <button id="playSlides"></button>
             <select id="delay">

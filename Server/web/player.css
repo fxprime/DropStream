@@ -281,8 +281,32 @@ header {
   flex-direction: column;
   padding: 10px;
 }
-.expanded #photo {
+.expanded #viewport {
   flex: 1;
   min-block-size: 0;
   cursor: zoom-out;
+}
+#viewport {
+  overflow: hidden;
+  position: relative;
+  border-radius: 16px;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#viewport.magnified {
+  touch-action: none;
+}
+#viewport.magnified :is(video, img) {
+  border-radius: 0;
+  cursor: move;
+}
+.expanded #viewport #photo {
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  cursor: zoom-out;
+}
+#photo {
+  -webkit-touch-callout: none;
 }

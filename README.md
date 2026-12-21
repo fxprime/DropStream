@@ -29,6 +29,15 @@ In **Browser** mode, mix JPG/JPEG, PNG, WebP, GIF and AVIF images with videos. T
 
 Original files may contain camera metadata, including GPS coordinates. Remove sensitive metadata before sharing.
 
+## Touch controls in the browser player
+
+- Swipe left for the next item or right for the previous one. On videos, swipe above the playback controls.
+- Pinch with two fingers to zoom a photo or inline video up to 5×. Pinching pauses a running photo slideshow.
+- Drag with one finger to pan while zoomed. Double-tap to reset to 1× before swiping between items.
+- The Previous and Next buttons remain available. Switching items resets zoom.
+
+These gestures apply to **Browser** mode. VLC and native full-screen players use their own controls.
+
 ## VLC Smart Queue (experimental)
 
 Select **VLC Smart Queue** before scanning. Turn off repeat and shuffle in VLC. If the camera does not launch VLC, check **Show plain M3U link in QR**, then copy the decoded URL into VLC’s network stream field.
@@ -79,6 +88,8 @@ This is an early release. macOS builds are ad-hoc signed and not notarized. Wind
 5. แนะนำ MP4 แบบ H.264/AAC หากเบราว์เซอร์เล่นไฟล์ไม่ได้ ให้เลือก **VLC** หรือคัดลอกลิงก์ **M3U** ไปเปิดในแอปเล่นวิดีโอ ใน VLC อาจต้องเปิดลิงก์เดิมอีกครั้งเพื่อโหลดคิวล่าสุด
 
 6. หากใช้ **VLC Smart Queue** ให้ปิดการเล่นซ้ำและการสุ่มใน VLC แล้วเพิ่มคลิปก่อนคิวจบ เมื่อจบแต่ละชุด VLC จะตรวจหาคลิปที่เพิ่มใหม่ ถ้าไม่มีจะหยุดเล่น หากกล้องไม่เปิด VLC ให้เลือก QR แบบลิงก์ M3U ธรรมดาในโหมดนี้แล้วนำลิงก์ไปเปิดใน VLC โหมดนี้ยังอยู่ระหว่างทดลองบนมือถือ
+
+**ท่าทางในโหมดเว็บ** ปัดซ้ายเพื่อดูรายการถัดไป ปัดขวาเพื่อย้อนกลับ บนวิดีโอให้ปัดเหนือแถบควบคุม ใช้สองนิ้วซูมได้สูงสุด 5 เท่า ขณะซูมให้ลากนิ้วเดียวเพื่อเลื่อนภาพ แล้วแตะสองครั้งเพื่อคืนขนาด 1× ก่อนปัดเปลี่ยนรายการ การซูมจะหยุดสไลด์โชว์ชั่วคราว
 
 **รูปภาพและลำดับไฟล์** แอปเรียงตามลำดับที่เบราว์เซอร์ได้รับ และต่อไฟล์ชุดใหม่ไว้ท้ายรายการ หากตัวเลือกไฟล์ส่งลำดับต่างจากที่ต้องการ ให้ใช้ปุ่มลูกศรปรับได้ ในโหมดเว็บ แตะรูปเพื่อขยาย หรือเลือก **สไลด์โชว์** เพื่อเปลี่ยนรูปทุก 2, 5, 10 หรือ 30 วินาที รูปต้นฉบับอาจมีพิกัด GPS ติดมาด้วย
 

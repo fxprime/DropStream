@@ -30,12 +30,15 @@ function schedule() {
   );
 }
 function enlarge(on) {
+  resetView();
   $("stage").classList.toggle("expanded", on);
   $("expand").setAttribute("aria-pressed", String(on));
   document.body.classList.toggle("zoomed", on);
 }
 $("expand").onclick = () => enlarge(!$("stage").classList.contains("expanded"));
-photo.onclick = $("expand").onclick;
+photo.onclick = () => {
+  if (scale === 1) $("expand").click();
+};
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") enlarge(false);
 });
@@ -115,6 +118,7 @@ function select(i, play) {
   const image = isPhoto(target);
   running = image && play;
   if (target !== path || movie.error || (image && !ready)) {
+    resetView();
     path = target;
     movie.hidden = image;
     photo.hidden = slides.hidden = !image;
@@ -216,5 +220,181 @@ window.addEventListener("pagehide", () => {
 window.addEventListener("pageshow", (e) => {
   if (e.persisted) connect();
 });
+// Handle gestures only inside the media frame. Leave the surrounding page
+// and the bottom strip of native video controls to the browser.
+const frame = $("viewport");
+let scale = 1,
+  tx = 0,
+  ty = 0,
+  gesture = null,
+  lastTap = null,
+  tapTimer,
+  suppressClick = 0;
+const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
+function resetView() {
+  clearTimeout(tapTimer);
+  lastTap = gesture = null;
+  scale = 1;
+  tx = ty = 0;
+  frame.classList.remove("magnified");
+  photo.style.transform = movie.style.transform = "";
+}
+function drawView() {
+  const media = movie.hidden ? photo : movie;
+  const w = frame.clientWidth,
+    h = frame.clientHeight;
+  const iw = media.naturalWidth || media.videoWidth || w;
+  const ih = media.naturalHeight || media.videoHeight || h;
+  const fit = Math.min(w / iw, h / ih) * scale;
+  const mx = Math.max(0, (iw * fit - w) / 2),
+    my = Math.max(0, (ih * fit - h) / 2);
+  tx = clamp(tx, -mx, mx);
+  ty = clamp(ty, -my, my);
+  media.style.transform =
+    scale === 1
+      ? ""
+      : "translate(" + tx + "px," + ty + "px) scale(" + scale + ")";
+  frame.classList.toggle("magnified", scale > 1);
+}
+function pair(points) {
+  const [a, b] = points,
+    r = frame.getBoundingClientRect();
+  return {
+    x: (a.clientX + b.clientX - r.left - r.right) / 2,
+    y: (a.clientY + b.clientY - r.top - r.bottom) / 2,
+    d: Math.max(1, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)),
+  };
+}
+function consume(e) {
+  if (e.cancelable) e.preventDefault();
+  suppressClick = performance.now() + 450;
+}
+frame.addEventListener(
+  "click",
+  (e) => {
+    if (performance.now() < suppressClick) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  },
+  true,
+);
+frame.addEventListener(
+  "touchstart",
+  (e) => {
+    const points = e.touches;
+    if (points.length >= 2) {
+      consume(e);
+      clearTimeout(tapTimer);
+      lastTap = null;
+      gesture = { pinch: pair(points), scale, tx, ty };
+      if (running) {
+        running = false;
+        clearTimeout(slideTimer);
+        slideControls();
+      }
+      return;
+    }
+    const { clientX: x, clientY: y } = points[0];
+    if (
+      !movie.hidden &&
+      scale === 1 &&
+      frame.getBoundingClientRect().bottom - y < 56
+    ) {
+      gesture = null;
+      return;
+    }
+    gesture = { x, y, tx, ty, time: performance.now() };
+  },
+  { passive: false },
+);
+frame.addEventListener(
+  "touchmove",
+  (e) => {
+    const g = gesture;
+    if (!g) return;
+    if (g.pinch) {
+      consume(e);
+      if (e.touches.length !== 2) return;
+      const p = pair(e.touches);
+      scale = clamp((g.scale * p.d) / g.pinch.d, 1, 5);
+      tx = p.x - ((g.pinch.x - g.tx) * scale) / g.scale;
+      ty = p.y - ((g.pinch.y - g.ty) * scale) / g.scale;
+      drawView();
+      return;
+    }
+    const dx = e.touches[0].clientX - g.x,
+      dy = e.touches[0].clientY - g.y;
+    if (Math.hypot(dx, dy) > 9) {
+      g.moved = true;
+      clearTimeout(tapTimer);
+      lastTap = null;
+    }
+    if (scale > 1) {
+      consume(e);
+      tx = g.tx + dx;
+      ty = g.ty + dy;
+      drawView();
+    } else if (g.moved && Math.abs(dx) > Math.abs(dy)) consume(e);
+  },
+  { passive: false },
+);
+frame.addEventListener(
+  "touchend",
+  (e) => {
+    const g = gesture;
+    if (!g) return;
+    if (g.pinch) {
+      consume(e);
+      if (!e.touches.length) {
+        gesture = null;
+        if (scale < 1.04) resetView();
+      }
+      return;
+    }
+    gesture = null;
+    const { clientX: x, clientY: y } = e.changedTouches[0];
+    const dx = x - g.x,
+      dy = y - g.y,
+      now = performance.now();
+    if (
+      scale === 1 &&
+      Math.abs(dx) >= Math.max(42, frame.clientWidth * 0.1) &&
+      Math.abs(dx) > 1.5 * Math.abs(dy) &&
+      now - g.time < 900
+    ) {
+      consume(e);
+      clearTimeout(tapTimer);
+      lastTap = null;
+      $(dx < 0 ? "next" : "prev").click();
+      return;
+    }
+    if (g.moved || Math.hypot(dx, dy) > 10 || now - g.time > 350) return;
+    if (
+      lastTap &&
+      now - lastTap.time < 330 &&
+      Math.hypot(lastTap.x - x, lastTap.y - y) < 40
+    ) {
+      consume(e);
+      resetView();
+      return;
+    }
+    if (scale > 1 || movie.hidden) consume(e);
+    lastTap = { x, y, time: now };
+    if (movie.hidden && scale === 1) {
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => $("expand").click(), 340);
+    }
+  },
+  { passive: false },
+);
+frame.addEventListener("touchcancel", () => {
+  gesture = lastTap = null;
+  clearTimeout(tapTimer);
+});
+window.addEventListener("resize", () => {
+  if (scale > 1) drawView();
+});
+
 setupLanguage(render);
 connect();
