@@ -228,6 +228,10 @@ func (s *session) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
+	if mode := r.URL.Query().Get("browser"); mode == "h264" || mode == "duration" {
+		s.transcode(w, r, v)
+		return
+	}
 	if mime := imageTypes[filepath.Ext(r.URL.Path)]; mime != "" {
 		w.Header().Set("Content-Type", mime)
 	}

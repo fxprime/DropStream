@@ -32,6 +32,7 @@ function schedule() {
 function enlarge(on) {
   resetView();
   $("stage").classList.toggle("expanded", on);
+  $("expandVideo").setAttribute("aria-pressed", String(on));
   $("expand").setAttribute("aria-pressed", String(on));
   document.body.classList.toggle("zoomed", on);
 }
@@ -82,6 +83,7 @@ function status() {
   $("live").classList.toggle("off", !connected);
 }
 function render() {
+  transport();
   slideControls();
   status();
   document.title = "DropStream · " + tr("player");
@@ -110,6 +112,199 @@ function render() {
   );
   message(notice);
 }
+let converted = false,
+  requested = false,
+  offset = 0;
+let firstFrameTimer,
+  attempt = 0,
+  retryAt = null,
+  resumeOriginal = false;
+const timeline = $("timeline");
+let duration = 0,
+  probing,
+  dragging = false;
+function timestamp(seconds) {
+  const t = Math.floor(seconds);
+  const pad = (n) => String(n).padStart(2, "0");
+  return (
+    (duration >= 3600 ? Math.floor(t / 3600) + ":" : "") +
+    pad(Math.floor(t / 60) % 60) +
+    ":" +
+    pad(t % 60)
+  );
+}
+function updateTime() {
+  if (!converted || !duration) return;
+  if (!dragging)
+    timeline.value = Math.min(duration, offset + movie.currentTime);
+  const value = timestamp(timeline.valueAsNumber) + " / " + timestamp(duration);
+  $("clock").textContent = value;
+  timeline.setAttribute("aria-valuetext", value);
+}
+function transport() {
+  const custom = converted && duration > 0;
+  movie.controls = !custom;
+  $("seekBar").hidden = !custom;
+  if (!custom) return;
+  timeline.max = duration;
+  timeline.setAttribute("aria-label", tr("seek"));
+  $("togglePlay").textContent = movie.paused ? "▶" : "Ⅱ";
+  $("togglePlay").setAttribute(
+    "aria-label",
+    tr(movie.paused ? "play" : "pauseSlides"),
+  );
+  $("mute").textContent = movie.muted ? "🔇" : "🔊";
+  $("mute").setAttribute("aria-label", tr("mute"));
+  $("mute").setAttribute("aria-pressed", String(movie.muted));
+  $("expandVideo").setAttribute("aria-label", tr("expand"));
+  updateTime();
+}
+async function readDuration() {
+  if (duration || probing) return;
+  const task = new AbortController();
+  probing = task;
+  try {
+    const response = await fetch(path + "?browser=duration", {
+      signal: task.signal,
+    });
+    if (!response.ok) return;
+    const total = Number(await response.text());
+    if (task === probing && Number.isFinite(total) && total > 0) {
+      duration = total;
+      transport();
+    }
+  } catch {
+  } finally {
+    if (task === probing) probing = null;
+  }
+}
+$("togglePlay").onclick = () => (movie.paused ? playCurrent() : movie.pause());
+$("mute").onclick = () => (movie.muted = !movie.muted);
+$("expandVideo").onclick = () => $("expand").click();
+movie.onvolumechange = transport;
+movie.ontimeupdate = updateTime;
+timeline.oninput = () => {
+  dragging = true;
+  updateTime();
+};
+timeline.onpointercancel = () => {
+  dragging = false;
+  updateTime();
+};
+timeline.onchange = () => {
+  dragging = false;
+  if (!converted || !duration) return;
+  const goal = Math.min(timeline.valueAsNumber, Math.max(0, duration - 0.25));
+  // Chrome can reload a non-range fMP4 from its old start even when
+  // buffered includes the target. Commit once, on release, at the new time.
+  startConversion(goal, true);
+};
+function cancelCheck() {
+  clearTimeout(firstFrameTimer);
+  attempt++;
+}
+function noPicture() {
+  const frames = movie.getVideoPlaybackQuality?.().totalVideoFrames;
+  return (
+    movie.readyState < 2 ||
+    (movie.currentTime < 0.05 && !frames) ||
+    (frames === 0 && movie.videoWidth === 0)
+  );
+}
+function watchStart() {
+  cancelCheck();
+  if (
+    converted ||
+    !path ||
+    movie.hidden ||
+    (retryAt === null && movie.currentTime > 0.05)
+  )
+    return;
+  const id = attempt;
+  const stalled = () =>
+    id === attempt &&
+    requested &&
+    !movie.paused &&
+    !movie.ended &&
+    (!movie.seeking || retryAt !== null) &&
+    !converted &&
+    connected &&
+    !document.hidden &&
+    (noPicture() || (retryAt !== null && movie.currentTime <= retryAt + 0.05));
+  firstFrameTimer = setTimeout(async () => {
+    if (!stalled()) return;
+    // Confirm the sender can actually deliver bytes before escalating.
+    const ac = new AbortController(),
+      limit = setTimeout(() => ac.abort(), 4000);
+    try {
+      const response = await fetch(path + "?check=1", {
+        headers: { Range: "bytes=0-1023" },
+        signal: ac.signal,
+        cache: "no-store",
+      });
+      if (
+        response.status === 206 &&
+        (await response.arrayBuffer()).byteLength &&
+        stalled()
+      )
+        compatibleSource();
+    } catch {
+    } finally {
+      clearTimeout(limit);
+    }
+  }, 6000);
+}
+function retryOriginal() {
+  cancelCheck();
+  resumeOriginal = false;
+  retryAt = offset + movie.currentTime;
+  converted = false;
+  if ($("stage").classList.contains("expanded")) enlarge(false);
+  movie.src = path;
+  transport();
+  message("");
+  playCurrent();
+}
+function compatibleSource() {
+  if (converted || !path || isPhoto(path) || movie.hidden) return;
+  cancelCheck();
+  const resume = requested || !movie.paused;
+  startConversion(
+    retryAt ?? (Number.isFinite(movie.currentTime) ? movie.currentTime : 0),
+    resume,
+  );
+}
+function startConversion(goal, resume) {
+  offset = goal;
+  dragging = false;
+  readDuration();
+  retryAt = null;
+  resumeOriginal = false;
+  converted = true;
+  movie.src = path + "?browser=h264&start=" + offset.toFixed(3);
+  transport();
+  message("converting");
+  if (resume) playCurrent();
+}
+function playCurrent() {
+  const expected = movie.src;
+  requested = true;
+  movie.play().catch((err) => {
+    if (movie.src !== expected || err.name === "AbortError") return;
+    if (err.name === "NotAllowedError") {
+      requested = false;
+      message("tap");
+      return;
+    }
+    if (
+      err.name === "NotSupportedError" &&
+      !converted &&
+      (!movie.error || movie.error.code >= 3)
+    )
+      compatibleSource();
+    else message(converted ? "convertError" : "error");
+  });
+}
 function select(i, play) {
   if (!tracks[i]) return;
   const target = tracks[i].Path;
@@ -119,7 +314,17 @@ function select(i, play) {
   running = image && play;
   if (target !== path || movie.error || (image && !ready)) {
     resetView();
+    cancelCheck();
+    retryAt = null;
+    resumeOriginal = false;
+    probing?.abort();
+    probing = null;
+    duration = 0;
+    dragging = false;
     path = target;
+    converted = false;
+    requested = false;
+    offset = 0;
     movie.hidden = image;
     photo.hidden = slides.hidden = !image;
     ready = false;
@@ -144,11 +349,7 @@ function select(i, play) {
     schedule();
     return;
   }
-  if (play)
-    movie.play().catch((err) => {
-      if (path === target && err.name !== "AbortError")
-        message(err.name === "NotAllowedError" ? "tap" : "error");
-    });
+  if (play) playCurrent();
 }
 function receive(next) {
   connected = true;
@@ -170,10 +371,64 @@ $("next").onclick = () =>
 $("prev").onclick = () =>
   select(index() - 1, running || !isPhoto(tracks[index() - 1]?.Path));
 movie.onended = () => select(index() + 1, true);
-movie.onerror = () => {
-  if (!isPhoto(path)) message("error");
+movie.onplay = () => {
+  transport();
+  requested = true;
+  if (converted && resumeOriginal) {
+    retryOriginal();
+    return;
+  }
+  watchStart();
 };
-movie.onplaying = () => message("");
+movie.onpause = () => {
+  if (!movie.paused) return;
+  transport();
+  resumeOriginal =
+    converted &&
+    !movie.ended &&
+    !movie.error &&
+    !movie.seeking &&
+    !document.hidden &&
+    movie.readyState >= 2;
+  if (!movie.error) {
+    requested = false;
+    cancelCheck();
+  }
+};
+movie.onloadedmetadata = () => {
+  if (movie.hidden || !path) return;
+  if (!converted && retryAt !== null && movie.videoWidth > 0) {
+    movie.currentTime = retryAt;
+    return;
+  }
+  // Some browsers accept the audio track but silently discard unsupported video.
+  if (
+    !converted &&
+    movie.videoWidth === 0 &&
+    movie.videoHeight === 0 &&
+    movie.readyState >= 1
+  ) {
+    compatibleSource();
+  }
+};
+movie.onerror = () => {
+  if (!movie.error || isPhoto(path)) return;
+  if (!converted && [3, 4].includes(movie.error.code)) {
+    compatibleSource();
+    return;
+  }
+  message(converted ? "convertError" : "error");
+};
+movie.onplaying = () => {
+  if (
+    !converted &&
+    !movie.seeking &&
+    retryAt !== null &&
+    movie.currentTime >= retryAt - 0.1
+  )
+    retryAt = null;
+  message(converted ? "converted" : "");
+};
 function offline() {
   connected = false;
   status();

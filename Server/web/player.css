@@ -310,3 +310,29 @@ header {
 #photo {
   -webkit-touch-callout: none;
 }
+#seekBar:not([hidden]) {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px 44px;
+  align-items: center;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(0.78rem, 3.9vw, 1rem);
+  text-align: center;
+}
+#seekBar button {
+  padding: 0;
+}
+#timeline {
+  grid-column: 1/-1;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  accent-color: #6bf8db;
+  cursor: pointer;
+  touch-action: none;
+}
+.expanded #movie {
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}

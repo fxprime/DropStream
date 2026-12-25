@@ -59,7 +59,13 @@ All translations ship with the app and work offline. Translation corrections are
 - The controller binds to IPv4 loopback. A local WebSocket requests slices up to 1 MiB from files selected in the tab. The server does not accept local filesystem paths.
 - The playback server binds to the selected private IPv4 address and serves an unguessable session URL. Anyone who can access it can see filenames and play or save all current and future clips in that session.
 - The optional PIN uses HTTP Basic authentication for the playlist and media. **HTTP is unencrypted.** Use a trusted LAN only. Do not forward the port. A player may prompt separately for individual files. History and cached media can remain on the receiving device.
-- No transcoding. Try MP4 with H.264 video and AAC audio for browser playback. Playback depends on the receiving player and network speed. QR handling varies by scanner and mobile OS. Guest Wi-Fi isolation may block the connection.
+- Browser mode tries the original file first. When the player reports a decoding or format error, or loads audio without video dimensions, it retries once with local FFmpeg conversion. VLC and M3U keep the original URLs. Playback depends on the receiving player and network speed. QR handling varies by scanner and mobile OS. Guest Wi-Fi isolation may block the connection.
+
+## Optional browser conversion
+
+Install FFmpeg on the sender with H.264 and AAC encoding support. DropStream looks on PATH, in /opt/homebrew/bin and in standard Unix bin directories. No FFmpeg binary is bundled. On macOS the sender tries VideoToolbox first and falls back to libx264 on startup failure.
+
+The converted response is streamed as fragmented MP4 up to 1080p at 30 fps, with stereo AAC when audio is present. No converted file is saved. Two simultaneous conversion processes per sender are allowed. When DropStream can read the original duration from MP4 metadata or ffprobe alongside FFmpeg, the slider spans the entire track. Release it to restart local conversion near the selected time. FFmpeg builds supporting -readrate_initial_burst aim for about 12 seconds of lead during normal playback. Files without a readable duration use the browser’s native controls. Alternative audio tracks and subtitles are not included in this response. If playback starts without a first frame for six seconds, the player checks that the sender can return a byte range and retries with H.264. Slow startup can also trigger conversion. Pause and resume a converted video to retry the original at the current position. Use VLC for full access to the original.
 
 ## Build and test
 
@@ -85,7 +91,7 @@ This is an early release. macOS builds are ad-hoc signed and not notarized. Wind
 2. เลือก IP ของ Wi-Fi หรือ Ethernet ที่อยู่ในเครือข่ายเดียวกับมือถือ หากต้องการใช้ PIN ให้เปิดก่อนเพิ่มวิดีโอ ชื่อผู้ใช้คือ `drop` รหัสผ่านเป็นเลขหกหลักที่แสดงบนหน้าจอ
 3. ลากรูปภาพหรือวิดีโอเข้าหน้าเว็บ เลือก **เว็บ** แล้วสแกน QR ด้วยมือถือ แตะเล่นเพื่อเริ่มดู เลือกคลิป เลื่อนเวลา หรือดูเต็มจอได้โดยไม่ต้องติดตั้ง VLC
 4. เปิดแท็บผู้ส่งไว้และอย่าให้เครื่องพัก เมื่อเพิ่ม ลบ หรือเรียงคลิป คิวบนเว็บมือถือจะอัปเดตเอง หากคลิปที่กำลังดูยังอยู่ในรายการ วิดีโอจะเล่นต่อจากตำแหน่งเดิม
-5. แนะนำ MP4 แบบ H.264/AAC หากเบราว์เซอร์เล่นไฟล์ไม่ได้ ให้เลือก **VLC** หรือคัดลอกลิงก์ **M3U** ไปเปิดในแอปเล่นวิดีโอ ใน VLC อาจต้องเปิดลิงก์เดิมอีกครั้งเพื่อโหลดคิวล่าสุด
+5. เว็บจะลองเล่นต้นฉบับก่อน หากถอดรหัสไม่ได้จะลองแปลงเป็น H.264/AAC ผ่าน FFmpeg บนเครื่องส่ง ถ้าอ่านความยาวจากไฟล์ MP4 หรือ ffprobe ได้ แถบเวลาจะแสดงเต็มคลิป เมื่อปล่อยแถบเลื่อน ระบบจะเริ่มแปลงใหม่ใกล้จุดที่เลือก หากต้องการต้นฉบับ ให้เลือก **VLC** หรือคัดลอกลิงก์ **M3U** ไปเปิดในแอปเล่นวิดีโอ ใน VLC อาจต้องเปิดลิงก์เดิมอีกครั้งเพื่อโหลดคิวล่าสุด
 
 6. หากใช้ **VLC Smart Queue** ให้ปิดการเล่นซ้ำและการสุ่มใน VLC แล้วเพิ่มคลิปก่อนคิวจบ เมื่อจบแต่ละชุด VLC จะตรวจหาคลิปที่เพิ่มใหม่ ถ้าไม่มีจะหยุดเล่น หากกล้องไม่เปิด VLC ให้เลือก QR แบบลิงก์ M3U ธรรมดาในโหมดนี้แล้วนำลิงก์ไปเปิดใน VLC โหมดนี้ยังอยู่ระหว่างทดลองบนมือถือ
 

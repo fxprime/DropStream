@@ -48,7 +48,13 @@ const messages = {
     "pauseSlides": "Pause",
     "seconds": "Seconds per photo",
     "expand": "Expand or shrink",
-    "imageError": "Cannot display this image."
+    "imageError": "Cannot display this image.",
+    "converting": "Converting locally to H.264…",
+    "converted": "Local conversion · H.264",
+    "convertError": "Conversion failed. Check FFmpeg on the sender or try VLC.",
+    "seek": "Playback position",
+    "play": "Play",
+    "mute": "Mute"
   },
   "th": {
     "name": "ไทย",
@@ -98,7 +104,13 @@ const messages = {
     "pauseSlides": "หยุดชั่วคราว",
     "seconds": "วินาทีต่อรูป",
     "expand": "ขยายหรือย่อภาพ",
-    "imageError": "แสดงรูปภาพนี้ไม่ได้"
+    "imageError": "แสดงรูปภาพนี้ไม่ได้",
+    "converting": "กำลังแปลงเป็น H.264 ที่เครื่องส่ง…",
+    "converted": "แปลงที่เครื่องส่ง · H.264",
+    "convertError": "แปลงไม่ได้ ตรวจสอบ FFmpeg ที่เครื่องส่ง หรือลองเปิดใน VLC",
+    "seek": "ตำแหน่งเล่น",
+    "play": "เล่น",
+    "mute": "ปิดเสียง"
   },
   "ru": {
     "name": "Русский",
@@ -148,7 +160,13 @@ const messages = {
     "pauseSlides": "Пауза",
     "seconds": "Секунд на фото",
     "expand": "Изменить размер",
-    "imageError": "Не удалось показать фото."
+    "imageError": "Не удалось показать фото.",
+    "converting": "Преобразование в H.264…",
+    "converted": "Локально · H.264",
+    "convertError": "Ошибка. Проверьте FFmpeg на отправителе или используйте VLC.",
+    "seek": "Позиция воспроизведения",
+    "play": "Воспроизвести",
+    "mute": "Отключить звук"
   },
   "uk": {
     "name": "Українська",
@@ -198,7 +216,13 @@ const messages = {
     "pauseSlides": "Пауза",
     "seconds": "Секунд на фото",
     "expand": "Змінити розмір",
-    "imageError": "Не вдалося показати фото."
+    "imageError": "Не вдалося показати фото.",
+    "converting": "Перетворення на H.264…",
+    "converted": "Локально · H.264",
+    "convertError": "Помилка. Перевірте FFmpeg на пристрої відправника або скористайтеся VLC.",
+    "seek": "Позиція відтворення",
+    "play": "Відтворити",
+    "mute": "Вимкнути звук"
   },
   "zh-Hans": {
     "name": "简体中文",
@@ -248,7 +272,13 @@ const messages = {
     "pauseSlides": "暂停",
     "seconds": "每张秒数",
     "expand": "放大或缩小",
-    "imageError": "无法显示图片。"
+    "imageError": "无法显示图片。",
+    "converting": "正在本地转码为 H.264…",
+    "converted": "本地转码 · H.264",
+    "convertError": "转码失败。请检查发送端的 FFmpeg 或尝试 VLC。",
+    "seek": "播放位置",
+    "play": "播放",
+    "mute": "静音"
   },
   "zh-Hant": {
     "name": "繁體中文",
@@ -298,7 +328,13 @@ const messages = {
     "pauseSlides": "暫停",
     "seconds": "每張秒數",
     "expand": "放大或縮小",
-    "imageError": "無法顯示圖片。"
+    "imageError": "無法顯示圖片。",
+    "converting": "正在本機轉碼為 H.264…",
+    "converted": "本機轉碼 · H.264",
+    "convertError": "轉碼失敗。請檢查傳送端的 FFmpeg 或使用 VLC。",
+    "seek": "播放位置",
+    "play": "播放",
+    "mute": "靜音"
   },
   "ja": {
     "name": "日本語",
@@ -348,7 +384,13 @@ const messages = {
     "pauseSlides": "一時停止",
     "seconds": "1枚あたりの秒数",
     "expand": "拡大・縮小",
-    "imageError": "画像を表示できません。"
+    "imageError": "画像を表示できません。",
+    "converting": "H.264 に変換中…",
+    "converted": "ローカル変換 · H.264",
+    "convertError": "送信側の FFmpeg を確認するか VLC をお試しください。",
+    "seek": "再生位置",
+    "play": "再生",
+    "mute": "ミュート"
   },
   "ko": {
     "name": "한국어",
@@ -398,7 +440,13 @@ const messages = {
     "pauseSlides": "일시 정지",
     "seconds": "사진당 초",
     "expand": "확대 또는 축소",
-    "imageError": "이미지를 표시할 수 없습니다."
+    "imageError": "이미지를 표시할 수 없습니다.",
+    "converting": "H.264 변환 중…",
+    "converted": "로컬 변환 · H.264",
+    "convertError": "송신 기기의 FFmpeg를 확인하거나 VLC를 사용하세요.",
+    "seek": "재생 위치",
+    "play": "재생",
+    "mute": "음소거"
   },
   "es": {
     "name": "Español",
@@ -448,7 +496,13 @@ const messages = {
     "pauseSlides": "Pausa",
     "seconds": "Segundos por foto",
     "expand": "Ampliar o reducir",
-    "imageError": "No se puede mostrar la imagen."
+    "imageError": "No se puede mostrar la imagen.",
+    "converting": "Convirtiendo a H.264…",
+    "converted": "Conversión local · H.264",
+    "convertError": "Comprueba FFmpeg en el emisor o usa VLC.",
+    "seek": "Posición de reproducción",
+    "play": "Reproducir",
+    "mute": "Silenciar"
   },
   "pt-BR": {
     "name": "Português (Brasil)",
@@ -498,7 +552,13 @@ const messages = {
     "pauseSlides": "Pausar",
     "seconds": "Segundos por foto",
     "expand": "Ampliar ou reduzir",
-    "imageError": "Erro ao mostrar a imagem."
+    "imageError": "Erro ao mostrar a imagem.",
+    "converting": "Convertendo para H.264…",
+    "converted": "Conversão local · H.264",
+    "convertError": "Verifique o FFmpeg no emissor ou use o VLC.",
+    "seek": "Posição de reprodução",
+    "play": "Reproduzir",
+    "mute": "Silenciar"
   },
   "fr": {
     "name": "Français",
@@ -548,7 +608,13 @@ const messages = {
     "pauseSlides": "Pause",
     "seconds": "Secondes par photo",
     "expand": "Agrandir ou réduire",
-    "imageError": "Image indisponible."
+    "imageError": "Image indisponible.",
+    "converting": "Conversion en H.264…",
+    "converted": "Conversion locale · H.264",
+    "convertError": "Vérifiez FFmpeg sur l’émetteur ou utilisez VLC.",
+    "seek": "Position de lecture",
+    "play": "Lire",
+    "mute": "Couper le son"
   },
   "de": {
     "name": "Deutsch",
@@ -598,7 +664,13 @@ const messages = {
     "pauseSlides": "Pause",
     "seconds": "Sekunden pro Bild",
     "expand": "Vergrößern oder verkleinern",
-    "imageError": "Bild nicht verfügbar."
+    "imageError": "Bild nicht verfügbar.",
+    "converting": "Konvertierung in H.264…",
+    "converted": "Lokale Konvertierung · H.264",
+    "convertError": "FFmpeg auf dem Sender prüfen oder VLC verwenden.",
+    "seek": "Wiedergabeposition",
+    "play": "Abspielen",
+    "mute": "Stummschalten"
   },
   "ar": {
     "name": "العربية",
@@ -648,7 +720,13 @@ const messages = {
     "pauseSlides": "إيقاف مؤقت",
     "seconds": "ثوانٍ لكل صورة",
     "expand": "تكبير أو تصغير",
-    "imageError": "تعذر عرض الصورة."
+    "imageError": "تعذر عرض الصورة.",
+    "converting": "جارٍ التحويل إلى H.264…",
+    "converted": "تحويل محلي · H.264",
+    "convertError": "تحقق من FFmpeg على جهاز الإرسال أو استخدم VLC.",
+    "seek": "موضع التشغيل",
+    "play": "تشغيل",
+    "mute": "كتم الصوت"
   },
   "hi": {
     "name": "हिन्दी",
@@ -698,7 +776,13 @@ const messages = {
     "pauseSlides": "रोकें",
     "seconds": "प्रति फ़ोटो सेकंड",
     "expand": "बड़ा या छोटा करें",
-    "imageError": "फ़ोटो नहीं दिखाई जा सकी।"
+    "imageError": "फ़ोटो नहीं दिखाई जा सकी।",
+    "converting": "H.264 में बदल रहे हैं…",
+    "converted": "स्थानीय रूपांतरण · H.264",
+    "convertError": "भेजने वाले डिवाइस पर FFmpeg जाँचें या VLC खोलें।",
+    "seek": "प्लेबैक स्थिति",
+    "play": "चलाएँ",
+    "mute": "म्यूट"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -748,7 +832,13 @@ const messages = {
     "pauseSlides": "Jeda",
     "seconds": "Detik per foto",
     "expand": "Perbesar atau perkecil",
-    "imageError": "Gambar tidak dapat ditampilkan."
+    "imageError": "Gambar tidak dapat ditampilkan.",
+    "converting": "Mengonversi ke H.264…",
+    "converted": "Konversi lokal · H.264",
+    "convertError": "Periksa FFmpeg pada pengirim atau gunakan VLC.",
+    "seek": "Posisi pemutaran",
+    "play": "Putar",
+    "mute": "Senyapkan"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -798,6 +888,12 @@ const messages = {
     "pauseSlides": "Tạm dừng",
     "seconds": "Giây mỗi ảnh",
     "expand": "Phóng to hoặc thu nhỏ",
-    "imageError": "Không thể hiển thị ảnh."
+    "imageError": "Không thể hiển thị ảnh.",
+    "converting": "Đang chuyển sang H.264…",
+    "converted": "Chuyển đổi cục bộ · H.264",
+    "convertError": "Kiểm tra FFmpeg trên máy gửi hoặc dùng VLC.",
+    "seek": "Vị trí phát",
+    "play": "Phát",
+    "mute": "Tắt tiếng"
   }
 };
